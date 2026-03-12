@@ -1,0 +1,94 @@
+Python + Ollama setup (Windows)
+
+Required versions
+- Python: 3.11 (recommended). 3.10+ should work.
+- Ollama: latest stable for Windows.
+
+1) Install Python
+- Download: https://www.python.org/downloads/
+- During install, check: "Add python.exe to PATH"
+
+2) Create and activate a virtual environment (recommended)
+From the project folder (where the .py files are):
+
+python -m venv .venv
+
+.\.venv\Scripts\Activate.ps1
+
+If PowerShell blocks activation, run PowerShell as Admin once:
+Set-ExecutionPolicy RemoteSigned
+
+3) Install Python packages
+
+python -m pip install --upgrade pip
+
+python -m pip install ^
+  langchain ^
+  langchain-core ^
+  langchain-community ^
+  langchain-text-splitters ^
+  langchain-chroma ^
+  langchain-ollama ^
+  langchain-huggingface ^
+  chromadb ^
+  pypdf ^
+  sentence-transformers
+
+4) Install Ollama (Windows)
+- Download and install from: https://ollama.com/download
+
+After installing, Ollama runs a local server on your computer.
+
+5) Download (pull) the LLM model used by this project
+This code is currently set to use:
+- model = "mistral"
+
+Pull it once:
+ollama pull mistral
+
+6) (Optional) Pick a different Ollama model
+Examples:
+ollama pull llama3.1:8b
+ollama pull qwen2.5:7b
+
+To change the model used by the code, edit these files:
+- query_data_v1.py
+- query_data_v2.py
+- test_rag_data_set1.py
+
+Find the line that looks like this and change the model name:
+model = OllamaLLM(model="mistral")
+
+Example change:
+model = OllamaLLM(model="llama3.1:8b")
+
+7) Put your PDFs into the data folder
+The ingestion script reads PDFs from this folder:
+- data/
+
+Create it if it doesn’t exist, then copy your PDFs into it:
+data/
+  your_file_1.pdf
+  your_file_2.pdf
+
+You can chnage the folder path as needed and update DATA_PATH = "data" in populate_database.py
+
+8) Build (or rebuild) the vector database
+
+python populate_database.py --reset
+
+This creates/updates a local folder called:
+- chroma/
+
+9) Ask questions (RAG query)
+
+Version 1:
+python query_data_v1.py "Your question here"
+
+Version 2:
+python query_data_v2.py "Your question here"
+
+Notes
+- First run can be slower (downloads embeddings model + warms up).
+- Local LLM answers can take ~3–15 minutes on CPU-only machines for bigger prompts.
+
